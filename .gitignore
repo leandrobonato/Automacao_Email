@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Automacao de E-mail - arquivos locais (credenciais e runtime)
+config.ini
+anexos/
+logs/

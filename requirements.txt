@@ -1,0 +1,11 @@
+# O módulo de recebimento (main.py) roda apenas com a biblioteca padrão.
+# O disparador em massa (disparador.py) usa pandas para limpar e organizar a lista de contatos.
+pandas>=2.0
+
+# Leitura de listas de contatos em Excel (.xlsx/.xlsm), usada diretamente
+# (sem passar pelo parser de Excel do pandas) para preservar datas e números
+# formatados como aparecem na planilha original.
+openpyxl>=3.1
+
+# O relatório diário agendado (relatorio.py) usa schedule para os horários de envio
+schedule>=1.2

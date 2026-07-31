@@ -1,0 +1,12 @@
+Olá, {primeiro_nome}!
+
+Espero que esteja tudo bem na {empresa}.
+
+Seguem em anexo os materiais que preparamos para vocês. Qualquer dúvida,
+é só responder este e-mail — teremos prazer em ajudar.
+
+Um abraço,
+Equipe Comercial
+
+--
+Este e-mail foi enviado para {email}.

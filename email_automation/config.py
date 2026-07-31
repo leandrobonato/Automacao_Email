@@ -35,6 +35,20 @@ class Configuracao:
     modo_continuo: bool = False
     intervalo_segundos: int = 300
 
+    # Disparo em massa
+    nome_remetente: str = ""
+    lista_contatos: str = "contatos.csv"
+    pasta_relatorios: Path = Path("relatorios")
+    intervalo_envio_segundos: float = 2.0
+    anexos_padrao: tuple = field(default_factory=tuple)
+
+    # Relatório diário (relatorio.py)
+    relatorio_destinatarios: tuple = field(default_factory=tuple)
+    relatorio_pdf_padrao: str = ""
+    relatorio_horario_envio: str = ""
+    relatorio_titulo: str = "Relatório Diário"
+    relatorio_mensagem: str = "Segue em anexo o relatório referente ao dia de hoje."
+
 
 def carregar_configuracao(caminho: str = "config.ini") -> Configuracao:
     """
@@ -58,7 +72,11 @@ def carregar_configuracao(caminho: str = "config.ini") -> Configuracao:
         )
 
     parser = ConfigParser()
-    parser.read(arquivo, encoding="utf-8")
+    try:
+        # utf-8-sig tolera o BOM que o Bloco de Notas/PowerShell inserem ao salvar
+        parser.read(arquivo, encoding="utf-8-sig")
+    except Exception as erro:
+        raise ErroDeConfiguracao(f"Arquivo de configuração inválido ('{caminho}'): {erro}") from erro
 
     try:
         email = parser.get("credenciais", "email").strip()
@@ -78,6 +96,18 @@ def carregar_configuracao(caminho: str = "config.ini") -> Configuracao:
         if ext.strip()
     )
 
+    anexos_padrao = tuple(
+        caminho.strip()
+        for caminho in parser.get("disparo", "anexos_padrao", fallback="").split(",")
+        if caminho.strip()
+    )
+
+    relatorio_destinatarios = tuple(
+        destinatario.strip()
+        for destinatario in parser.get("relatorio", "destinatarios", fallback="").split(",")
+        if destinatario.strip()
+    )
+
     return Configuracao(
         imap_servidor=parser.get("imap", "servidor", fallback="imap.gmail.com"),
         imap_porta=parser.getint("imap", "porta", fallback=993),
@@ -95,4 +125,18 @@ def carregar_configuracao(caminho: str = "config.ini") -> Configuracao:
         ),
         modo_continuo=parser.getboolean("execucao", "modo_continuo", fallback=False),
         intervalo_segundos=parser.getint("execucao", "intervalo_segundos", fallback=300),
+        nome_remetente=parser.get("disparo", "nome_remetente", fallback=""),
+        lista_contatos=parser.get("disparo", "lista_contatos", fallback="contatos.csv"),
+        pasta_relatorios=Path(parser.get("disparo", "pasta_relatorios", fallback="relatorios")),
+        intervalo_envio_segundos=parser.getfloat("disparo", "intervalo_envio_segundos", fallback=2.0),
+        anexos_padrao=anexos_padrao,
+        relatorio_destinatarios=relatorio_destinatarios,
+        relatorio_pdf_padrao=parser.get("relatorio", "pdf_padrao", fallback=""),
+        relatorio_horario_envio=parser.get("relatorio", "horario_envio", fallback=""),
+        relatorio_titulo=parser.get("relatorio", "titulo", fallback="Relatório Diário"),
+        relatorio_mensagem=parser.get(
+            "relatorio",
+            "mensagem",
+            fallback="Segue em anexo o relatório referente ao dia de hoje.",
+        ),
     )
